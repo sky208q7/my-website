@@ -1,0 +1,19 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 压缩包（不需要上传）
+*.zip
+
+# 设计源文件（可选）
+design/*.psd
+design/*.fig
+
+# 节点模块（如果有）
+node_modules/

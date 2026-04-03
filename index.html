@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>今日幸运色</title>
+  <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #f5f5f5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  transition: opacity 0.3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+.container {
+  padding: 60px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 32px;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+#keyword-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 20px;
+  font-size: 18px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 8px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#keyword-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.char-count {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 16px;
+  text-align: right;
+  width: 100%;
+  max-width: 320px;
+}
+
+.char-count .warning {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+.btn-primary {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+#result-page {
+  position: relative;
+}
+
+.color-display {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: all 0.8s ease;
+  animation: colorExpand 0.8s ease-out;
+}
+
+.color-display::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+  filter: blur(10px) brightness(0.85);
+  z-index: -1;
+}
+
+.color-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.6) 100%);
+  z-index: 1;
+}
+
+@keyframes colorExpand {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.result-content {
+  position: relative;
+  z-index: 10;
+  padding: 60px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 100vh;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+.date {
+  font-size: 15px;
+  opacity: 0.85;
+  margin-bottom: 24px;
+  letter-spacing: 1px;
+}
+
+.color-name {
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+}
+
+.meaning {
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 400px;
+  margin-bottom: 40px;
+  opacity: 0.9;
+  font-style: italic;
+}
+
+.quote {
+  font-size: 17px;
+  line-height: 1.9;
+  max-width: 480px;
+  margin-bottom: 40px;
+  opacity: 0.95;
+  padding: 24px 28px;
+  border-left: 4px solid rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.12);
+  border-radius: 0 12px 12px 0;
+  backdrop-filter: blur(8px);
+}
+
+.quote-text {
+  font-weight: 300;
+  margin-bottom: 12px;
+}
+
+.quote-author {
+  font-size: 14px;
+  opacity: 0.75;
+  font-style: italic;
+  text-align: right;
+}
+
+.btn-secondary {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s, transform 0.2s;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.quote-hint {
+  font-size: 13px;
+  opacity: 0.5;
+  margin-top: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.quote-hint:hover {
+  opacity: 0.8;
+}
+
+/* 图片加载占位 */
+.image-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+  </style>
+</head>
+<body>
+  <div id="input-page" class="page active">
+    <div class="container">
+      <h1>🎨 今日幸运色</h1>
+      <p class="subtitle">输入一个词，看看今天适合什么颜色</p>
+      
+      <input 
+        type="text" 
+        id="keyword-input" 
+        placeholder="比如：优秀、挣钱、恋爱、梦想、坚持..." 
+        maxlength="100"
+        autocomplete="off"
+      >
+      <div class="char-count"><span id="char-current">0</span> / 100</div>
+      
+      <button id="submit-btn" class="btn-primary">看看今天</button>
+    </div>
+  </div>
+
+  <div id="result-page" class="page">
+    <div class="image-loading" id="image-loading">
+      <div class="spinner"></div>
+    </div>
+    <div class="color-display" id="color-display"></div>
+    <div class="color-overlay"></div>
+    <div class="result-content">
+      <p class="date" id="date-display"></p>
+      <p class="color-name" id="color-name"></p>
+      <p class="meaning" id="meaning-text"></p>
+      <div class="quote" id="quote-box">
+        <p class="quote-text" id="quote-text"></p>
+        <p class="quote-author" id="quote-author"></p>
+        <p class="quote-hint" onclick="changeQuote()">💡 换一句</p>
+      </div>
+      <button id="retry-btn" class="btn-secondary">再试一次</button>
+    </div>
+  </div>
+
+  <script>
+const colorMap = [
+  { hex: '#FF6B6B', name: '红色', meaning: '热情似火，今日你最闪耀', image: 'images/red.jpg' },
+  { hex: '#FFD93D', name: '黄色', meaning: '金光闪闪，财运亨通', image: 'images/yellow.jpg' },
+  { hex: '#FF85A2', name: '粉色', meaning: '甜蜜浪漫，桃花朵朵', image: 'images/pink.jpg' },
+  { hex: '#6BCB77', name: '绿色', meaning: '生机勃勃，活力满满', image: 'images/green.jpg' },
+  { hex: '#4D96FF', name: '蓝色', meaning: '沉静专注，智慧如海', image: 'images/blue.jpg' },
+  { hex: '#9D5ED9', name: '紫色', meaning: '神秘放松，自在悠然', image: 'images/purple.jpg' },
+  { hex: '#FF9F45', name: '橙色', meaning: '温暖阳光，快乐加倍', image: 'images/orange.jpg' },
+  { hex: '#4ECDC4', name: '青色', meaning: '清新自然，灵感涌现', image: 'images/cyan.jpg' },
+  { hex: '#FF6B9D', name: '玫红', meaning: '自信迷人，魅力四射', image: 'images/magenta.jpg' },
+  { hex: '#C7F464', name: '嫩绿', meaning: '新的开始，充满希望', image: 'images/lightgreen.jpg' },
+  { hex: '#A8E6CF', name: '薄荷', meaning: '清爽舒适，心情愉悦', image: 'images/mint.jpg' },
+  { hex: '#FFB347', name: '杏色', meaning: '温柔以待，好运连连', image: 'images/apricot.jpg' },
+];
+
+const quotes = {
+  "红色": [
+    { text: "生活不是等待风暴过去，而是学会在雨中跳舞。", author: "维维安·格林" },
+    { text: "每一个不曾起舞的日子，都是对生命的辜负。", author: "尼采" },
+    { text: "心若向阳，无畏悲伤。", author: "佚名" },
+    { text: "真正的勇敢，是含着泪继续奔跑。", author: "罗曼·罗兰" }
+  ],
+  "黄色": [
+    { text: "阳光总在风雨后，请相信有彩虹。", author: "许美静" },
+    { text: "生活就像一面镜子，你对它笑，它就对你笑。", author: "莎士比亚" },
+    { text: "保持热爱，奔赴山海。", author: "佚名" },
+    { text: "机会总是留给有准备的人。", author: "巴斯德" }
+  ],
+  "粉色": [
+    { text: "温柔以待，世界也会温柔待你。", author: "佚名" },
+    { text: "心中有爱，眼中有光。", author: "佚名" },
+    { text: "做自己的太阳，无需凭借谁的光。", author: "佚名" },
+    { text: "爱是生命中最美好的事。", author: "奥黛丽·赫本" }
+  ],
+  "绿色": [
+    { text: "生命不止，奋斗不息。", author: "佚名" },
+    { text: "种一棵树最好的时间是十年前，其次是现在。", author: "中国谚语" },
+    { text: "希望是生命的绿洲。", author: "佚名" },
+    { text: "坚持就是胜利。", author: "佚名" }
+  ],
+  "蓝色": [
+    { text: "真正的平静，不是避开车马喧嚣，而是在心中修篱种菊。", author: "林徽因" },
+    { text: "海纳百川，有容乃大。", author: "林则徐" },
+    { text: "宁静致远，淡泊明志。", author: "诸葛亮" },
+    { text: "智者乐水，仁者乐山。", author: "孔子" }
+  ],
+  "紫色": [
+    { text: "优雅不是天生的，是经历沉淀的。", author: "奥黛丽·赫本" },
+    { text: "做最好的自己，遇见更好的明天。", author: "佚名" },
+    { text: "岁月静好，现世安稳。", author: "胡兰成" },
+    { text: "时间会给你最好的答案。", author: "佚名" }
+  ],
+  "橙色": [
+    { text: "温暖如初，向阳而生。", author: "佚名" },
+    { text: "快乐是一种能力，也是一种选择。", author: "佚名" },
+    { text: "生活明朗，万物可爱。", author: "汪曾祺" },
+    { text: "人间值得，未来可期。", author: "佚名" }
+  ],
+  "青色": [
+    { text: "清新如风，自在如云。", author: "佚名" },
+    { text: "不忘初心，方得始终。", author: "华严经" },
+    { text: "简单生活，快乐自来。", author: "梭罗" },
+    { text: "返璞归真，方见本心。", author: "佚名" }
+  ],
+  "玫红": [
+    { text: "自信的女人最美丽。", author: "佚名" },
+    { text: "绽放自己的光芒，无需借别人的光。", author: "佚名" },
+    { text: "热情似火，活出精彩。", author: "佚名" },
+    { text: "你就是自己的女王。", author: "佚名" }
+  ],
+  "嫩绿": [
+    { text: "新的开始，新的希望。", author: "佚名" },
+    { text: "每一天都是重新出发的机会。", author: "佚名" },
+    { text: "春风吹又生，希望永不灭。", author: "白居易" },
+    { text: "万物更新，旧疾当愈。", author: "佚名" }
+  ],
+  "薄荷": [
+    { text: "清爽自在，做最真实的自己。", author: "佚名" },
+    { text: "简单即美好。", author: "达·芬奇" },
+    { text: "心若清凉，世界皆爽。", author: "佚名" },
+    { text: "少即是多。", author: "密斯·凡德罗" }
+  ],
+  "杏色": [
+    { text: "温柔的力量，足以改变世界。", author: "特蕾莎修女" },
+    { text: "慢下来，感受生活的美好。", author: "佚名" },
+    { text: "岁月温柔，人间值得。", author: "佚名" },
+    { text: "美好正在发生。", author: "佚名" }
+  ]
+};
+
+let currentQuoteIndex = 0;
+let currentColorName = '';
+
+function textToColorIndex(text) {
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash) % colorMap.length;
+}
+
+function getTodayColor(text) {
+  const today = new Date();
+  const dateSeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const textIndex = textToColorIndex(text);
+  const combinedIndex = (dateSeed + textIndex) % colorMap.length;
+  return colorMap[combinedIndex];
+}
+
+function formatDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const weekday = weekdays[today.getDay()];
+  return `${year}年${month}月${day}日 ${weekday}`;
+}
+
+function changeQuote() {
+  if (currentColorName && quotes[currentColorName]) {
+    currentQuoteIndex = (currentQuoteIndex + 1) % quotes[currentColorName].length;
+    const quote = quotes[currentColorName][currentQuoteIndex];
+    document.getElementById('quote-text').textContent = '"' + quote.text + '"';
+    document.getElementById('quote-author').textContent = '—— ' + quote.author;
+  }
+}
+
+const inputPage = document.getElementById('input-page');
+const resultPage = document.getElementById('result-page');
+const keywordInput = document.getElementById('keyword-input');
+const submitBtn = document.getElementById('submit-btn');
+const retryBtn = document.getElementById('retry-btn');
+const colorDisplay = document.getElementById('color-display');
+const dateDisplay = document.getElementById('date-display');
+const colorName = document.getElementById('color-name');
+const meaningText = document.getElementById('meaning-text');
+const quoteText = document.getElementById('quote-text');
+const quoteAuthor = document.getElementById('quote-author');
+const charCurrent = document.getElementById('char-current');
+const imageLoading = document.getElementById('image-loading');
+
+// 字符计数
+keywordInput.addEventListener('input', function() {
+  const len = this.value.length;
+  charCurrent.textContent = len;
+  if (len > 80) {
+    charCurrent.classList.add('warning');
+  } else {
+    charCurrent.classList.remove('warning');
+  }
+});
+
+function showResult(colorData) {
+  // 显示加载动画
+  imageLoading.style.display = 'flex';
+  
+  // 预加载图片
+  const img = new Image();
+  img.onload = function() {
+    colorDisplay.style.backgroundImage = `url('${colorData.image}')`;
+    colorDisplay.style.backgroundColor = colorData.hex;
+    imageLoading.style.display = 'none';
+  };
+  img.onerror = function() {
+    // 图片加载失败时用纯色 fallback
+    colorDisplay.style.backgroundImage = 'none';
+    colorDisplay.style.backgroundColor = colorData.hex;
+    imageLoading.style.display = 'none';
+  };
+  img.src = colorData.image;
+  
+  dateDisplay.textContent = formatDate();
+  colorName.textContent = colorData.name;
+  meaningText.textContent = colorData.meaning;
+  
+  currentColorName = colorData.name;
+  currentQuoteIndex = 0;
+  if (quotes[colorData.name] && quotes[colorData.name].length > 0) {
+    const quote = quotes[colorData.name][0];
+    quoteText.textContent = '"' + quote.text + '"';
+    quoteAuthor.textContent = '—— ' + quote.author;
+    document.getElementById('quote-box').style.display = 'block';
+  } else {
+    document.getElementById('quote-box').style.display = 'none';
+  }
+  
+  inputPage.classList.remove('active');
+  resultPage.classList.add('active');
+}
+
+function showInput() {
+  resultPage.classList.remove('active');
+  inputPage.classList.add('active');
+  keywordInput.value = '';
+  charCurrent.textContent = '0';
+  charCurrent.classList.remove('warning');
+  keywordInput.focus();
+}
+
+function handleSubmit() {
+  const text = keywordInput.value.trim();
+  if (!text) {
+    keywordInput.focus();
+    return;
+  }
+  const colorData = getTodayColor(text);
+  showResult(colorData);
+}
+
+submitBtn.addEventListener('click', handleSubmit);
+retryBtn.addEventListener('click', showInput);
+keywordInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    handleSubmit();
+  }
+});
+
+window.addEventListener('load', () => {
+  keywordInput.focus();
+});
+  </script>
+</body>
+</html>

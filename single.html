@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>今日幸运色</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 输入页面 -->
+  <div id="input-page" class="page active">
+    <div class="container">
+      <h1>🎨 今日幸运色</h1>
+      <p class="subtitle">输入一个词，看看今天适合什么颜色</p>
+      
+      <input 
+        type="text" 
+        id="keyword-input" 
+        placeholder="比如：优秀、挣钱、恋爱..." 
+        maxlength="10"
+        autocomplete="off"
+      >
+      
+      <button id="submit-btn" class="btn-primary">看看今天</button>
+    </div>
+  </div>
+
+  <!-- 结果页面 -->
+  <div id="result-page" class="page">
+    <div class="color-display" id="color-display"></div>
+    <div class="result-content">
+      <p class="date" id="date-display"></p>
+      <p class="color-code" id="color-code"></p>
+      <p class="color-name" id="color-name"></p>
+      <p class="meaning" id="meaning-text"></p>
+      <button id="retry-btn" class="btn-secondary">再试一次</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #f5f5f5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  transition: opacity 0.3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+.container {
+  padding: 60px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 32px;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+#keyword-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 20px;
+  font-size: 18px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 24px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#keyword-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.btn-primary {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+/* 结果页面 */
+#result-page {
+  position: relative;
+}
+
+.color-display {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: background-color 0.5s ease;
+  animation: colorExpand 0.6s ease-out;
+}
+
+@keyframes colorExpand {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.result-content {
+  position: relative;
+  z-index: 10;
+  padding: 60px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 100vh;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.date {
+  font-size: 16px;
+  opacity: 0.9;
+  margin-bottom: 20px;
+}
+
+.color-code {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+.color-name {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.meaning {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 320px;
+  margin-bottom: 40px;
+  opacity: 0.95;
+}
+
+.btn-secondary {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s, transform 0.2s;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* 加载动画 */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+// 今日幸运色 - 核心逻辑
+
+// 颜色映射表
+const colorMap = [
+  { hex: '#FF6B6B', name: '红色', meaning: '热情似火，今日你最闪耀' },
+  { hex: '#FFD93D', name: '黄色', meaning: '金光闪闪，财运亨通' },
+  { hex: '#FF85A2', name: '粉色', meaning: '甜蜜浪漫，桃花朵朵' },
+  { hex: '#6BCB77', name: '绿色', meaning: '生机勃勃，活力满满' },
+  { hex: '#4D96FF', name: '蓝色', meaning: '沉静专注，智慧如海' },
+  { hex: '#9D5ED9', name: '紫色', meaning: '神秘放松，自在悠然' },
+  { hex: '#FF9F45', name: '橙色', meaning: '温暖阳光，快乐加倍' },
+  { hex: '#4ECDC4', name: '青色', meaning: '清新自然，灵感涌现' },
+  { hex: '#FF6B9D', name: '玫红', meaning: '自信迷人，魅力四射' },
+  { hex: '#C7F464', name: '嫩绿', meaning: '新的开始，充满希望' },
+  { hex: '#A8E6CF', name: '薄荷', meaning: '清爽舒适，心情愉悦' },
+  { hex: '#FFB347', name: '杏色', meaning: '温柔以待，好运连连' },
+];
+
+// 文字转颜色索引（确保相同文字总是相同颜色）
+function textToColorIndex(text) {
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return Math.abs(hash) % colorMap.length;
+}
+
+// 获取今日颜色（基于日期 + 文字）
+function getTodayColor(text) {
+  const today = new Date();
+  const dateSeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const textIndex = textToColorIndex(text);
+  const combinedIndex = (dateSeed + textIndex) % colorMap.length;
+  return colorMap[combinedIndex];
+}
+
+// 格式化日期
+function formatDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const weekday = weekdays[today.getDay()];
+  return `${year}年${month}月${day}日 ${weekday}`;
+}
+
+// DOM 元素
+const inputPage = document.getElementById('input-page');
+const resultPage = document.getElementById('result-page');
+const keywordInput = document.getElementById('keyword-input');
+const submitBtn = document.getElementById('submit-btn');
+const retryBtn = document.getElementById('retry-btn');
+const colorDisplay = document.getElementById('color-display');
+const dateDisplay = document.getElementById('date-display');
+const colorCode = document.getElementById('color-code');
+const colorName = document.getElementById('color-name');
+const meaningText = document.getElementById('meaning-text');
+
+// 切换到结果页
+function showResult(colorData) {
+  colorDisplay.style.backgroundColor = colorData.hex;
+  dateDisplay.textContent = formatDate();
+  colorCode.textContent = colorData.hex;
+  colorName.textContent = colorData.name;
+  meaningText.textContent = colorData.meaning;
+  
+  inputPage.classList.remove('active');
+  resultPage.classList.add('active');
+}
+
+// 切换到输入页
+function showInput() {
+  resultPage.classList.remove('active');
+  inputPage.classList.add('active');
+  keywordInput.value = '';
+  keywordInput.focus();
+}
+
+// 提交处理
+function handleSubmit() {
+  const text = keywordInput.value.trim();
+  if (!text) {
+    keywordInput.focus();
+    return;
+  }
+  
+  const colorData = getTodayColor(text);
+  showResult(colorData);
+}
+
+// 事件监听
+submitBtn.addEventListener('click', handleSubmit);
+
+retryBtn.addEventListener('click', showInput);
+
+keywordInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    handleSubmit();
+  }
+});
+
+// 页面加载时聚焦输入框
+window.addEventListener('load', () => {
+  keywordInput.focus();
+});
